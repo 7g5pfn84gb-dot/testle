@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engagement Manager Strategie - Christoph</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+        
+        :root {
+            --sc-blue: #0011FF;
+            --sc-orange: #FF5000;
+            --sc-stone: #FAFAF9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--sc-stone);
+            color: #1C1917;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            height: 320px;
+            margin: auto;
+        }
+
+        .nav-item.active {
+            background-color: #F5F5F4;
+            border-left: 4px solid var(--sc-orange);
+            color: var(--sc-blue);
+            font-weight: 700;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(231, 229, 228, 0.5);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .timeline-dot::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 2rem;
+            bottom: -2rem;
+            width: 2px;
+            background: #E7E5E4;
+            transform: translateX(-50%);
+        }
+        .timeline-item:last-child .timeline-dot::after { display: none; }
+    </style>
+    <!-- Chosen Palette: Swisscom Corporate Inspired (Blue, Orange, Stone Neutrals) -->
+    <!-- Application Structure Plan: Ein interaktives Dashboard mit einer fixen Sidebar für Desktop und einer mobilen Overlay-Navigation. 
+         Der Inhalt wird über ein zentrales State-Management gesteuert, um die 5 Kernbereiche (Markt, Rolle, Story, SWOT, Roadmap) 
+         flüssig und ohne Ladezeiten zu präsentieren. Ideal für die Verwendung als "Digitales Dossier" nach dem Gespräch. -->
+    <!-- Visualization & Content Choices: 
+         1. Marktsicht: Kacheln mit Fokus auf Branchen-Pains & STS-Nutzen.
+         2. Engagement-Modell: Visuelle Darstellung der Schnittstellenfunktion (Bridge-Diagramm).
+         3. Success Story: Chart.js Bar-Chart zur Visualisierung des UX-Friction-Abbaus (PostFinance Case).
+         4. SWOT: Klassische Matrix-Struktur mit Akzentfarben.
+         5. Roadmap: Vertikaler Zeitstrahl für die ersten 90 Tage.
+         CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- Desktop Sidebar -->
+    <aside class="w-72 bg-white border-r border-stone-200 hidden lg:flex flex-col z-10 shadow-sm">
+        <div class="p-8 border-b border-stone-100">
+            <div class="flex items-center space-x-2 mb-2">
+                <div class="w-3 h-3 rounded-full bg-blue-600"></div>
+                <div class="w-3 h-3 rounded-full bg-orange-500"></div>
+            </div>
+            <h1 class="text-2xl font-extrabold tracking-tighter text-stone-900 leading-none">Digital Trust<br><span class="text-blue-700">Engagement</span></h1>
+            <p class="text-[10px] font-bold text-stone-400 uppercase tracking-widest mt-4">Strategie-Dossier Christoph</p>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto py-6">
+            <ul class="space-y-1 px-3" id="main-nav">
+                <li><button onclick="router.navigate('overview')" id="nav-overview" class="nav-item w-full text-left px-5 py-3 rounded-lg text-stone-600 hover:bg-stone-50 transition-all flex items-center">
+                    <span class="mr-3 text-lg">🏠</span> Home</button></li>
+                <li><button onclick="router.navigate('market')" id="nav-market" class="nav-item w-full text-left px-5 py-3 rounded-lg text-stone-600 hover:bg-stone-50 transition-all flex items-center">
+                    <span class="mr-3 text-lg">🌍</span> 1. Marktsicht</button></li>
+                <li><button onclick="router.navigate('role')" id="nav-role" class="nav-item w-full text-left px-5 py-3 rounded-lg text-stone-600 hover:bg-stone-50 transition-all flex items-center">
+                    <span class="mr-3 text-lg">🤝</span> 2. Engagement-Rolle</button></li>
+                <li><button onclick="router.navigate('story')" id="nav-story" class="nav-item w-full text-left px-5 py-3 rounded-lg text-stone-600 hover:bg-stone-50 transition-all flex items-center">
+                    <span class="mr-3 text-lg">🚀</span> 3. Success Story</button></li>
+                <li><button onclick="router.navigate('swot')" id="nav-swot" class="nav-item w-full text-left px-5 py-3 rounded-lg text-stone-600 hover:bg-stone-50 transition-all flex items-center">
+                    <span class="mr-3 text-lg">⚖️</span> 4. SWOT-Analyse</button></li>
+                <li><button onclick="router.navigate('roadmap')" id="nav-roadmap" class="nav-item w-full text-left px-5 py-3 rounded-lg text-stone-600 hover:bg-stone-50 transition-all flex items-center">
+                    <span class="mr-3 text-lg">🗺️</span> 5. 90-Tage Roadmap</button></li>
+            </ul>
+        </nav>
+
+        <div class="p-6 border-t border-stone-100 bg-stone-50/50">
+            <p class="text-[10px] text-stone-400 font-bold uppercase mb-2">Kontakt</p>
+            <p class="text-xs text-stone-600 font-medium">Bereit für den DACH-Raum.</p>
+        </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <div class="lg:hidden fixed top-0 w-full bg-white/90 backdrop-blur-md border-b border-stone-200 z-20 flex justify-between items-center px-6 py-4">
+        <h1 class="font-extrabold text-stone-900 tracking-tighter">Engagement Strategy</h1>
+        <button onclick="toggleMobileMenu()" class="text-stone-800 p-2 text-2xl">☰</button>
+    </div>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-stone-900/40 z-30 hidden backdrop-blur-sm" onclick="toggleMobileMenu()">
+        <div class="bg-white w-3/4 h-full p-8 shadow-2xl flex flex-col" onclick="event.stopPropagation()">
+            <h2 class="font-extrabold text-2xl mb-8 border-b pb-4 tracking-tighter">Navigation</h2>
+            <div id="mobile-nav-links" class="flex flex-col space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- Main Viewport -->
+    <main class="flex-1 h-screen overflow-y-auto bg-stone-50/30 relative">
+        <div id="app-content" class="max-w-6xl mx-auto p-6 lg:p-16 pt-24 lg:pt-16">
+            <!-- Content Injected by JS -->
+        </div>
+    </main>
+
+    <script>
+        // --- DATA OBJECT ---
+        const content = {
+            market: {
+                title: "Marktsicht: Digital Trust Ökosysteme",
+                intro: "Wir verkaufen nicht nur Signaturen, sondern das Fundament der digitalen Wirtschaft im DACH-Raum.",
+                verticals: [
+                    { icon: "🏦", title: "Banking & Finance", pain: "Hohe Absprungraten im Onboarding.", gain: "Nahtlose QES-Integration via FIDO/Passkeys." },
+                    { icon: "👥", title: "HR & Recruiting", pain: "Medienbrüche kosten Top-Talente.", gain: "Instant Hiring & rechtssichere Verträge in Minuten." },
+                    { icon: "🏠", title: "Real Estate", pain: "Administrativer Overhead (Papier).", gain: "Skalierbare, digitale Mietprozesse." }
+                ]
+            },
+            role: {
+                title: "Engagement Management: Der Brückenbauer",
+                intro: "Meine Rolle ist die Orchestrierung zwischen Kundenbedürfnissen und technischer Exzellenz.",
+                pillars: [
+                    { t: "Consultative Sales", d: "Problemlösung statt Feature-Selling." },
+                    { t: "Partner Success", d: "Wachstum durch Enabler-Funktion (Skribble, Glaux)." },
+                    { t: "Agile Feedback", d: "Marktanforderungen direkt ins Produktmanagement spielen." }
+                ]
+            },
+            story: {
+                title: "Success Story: FIDO @ PostFinance",
+                intro: "Wie wir Komplexität (2. Faktor) unsichtbar gemacht haben. Eine Blaupause für Swisscom Sign.",
+                labels: ["Traditionell (SMS/Token)", "Modern (FIDO/Passkey)"],
+                values: [85, 12]
+            },
+            swot: {
+                title: "Persönliche SWOT-Analyse",
+                matrix: {
+                    s: ["Identity-Experte (FIDO)", "Brückenbauer-Mentalität", "Schweizer Marktverständnis"],
+                    w: ["Kein Software-Entwickler", "Aufbau DACH-Netzwerk (DE/AT)"],
+                    o: ["QES-Adoption durch Passkeys", "Partnerschafts-Skalierung"],
+                    t: ["Preisdruck durch US-Player", "Regulatorische Dynamik"]
+                }
+            },
+            roadmap: {
+                title: "Onboarding: Die ersten 90 Tage",
+                intro: "Ein strukturierter Plan für schnellen Impact und nachhaltiges Wachstum.",
+                steps: [
+                    { d: "Tag 1-30", t: "Connect & Learn", c: "Stakeholder-Mapping, Produkt-Deep-Dive & Stakeholder-Safari in Zürich." },
+                    { d: "Tag 31-60", t: "Analyze & Hunt", c: "Partner-Audit & Identifikation der Top-5 Hunting-Targets im DACH-Raum." },
+                    { d: "Tag 61-90", t: "Execute & Scale", c: "Erster Quick-Win (Upselling/Lead) & Etablierung des Arbeitsrhythmus Bern/Zürich." }
+                ]
+            }
+        };
+
+        // --- ROUTING ENGINE ---
+        const router = {
+            current: 'overview',
+            navigate(viewId) {
+                this.current = viewId;
+                this.render();
+                this.updateUI();
+                document.getElementById('mobile-menu').classList.add('hidden');
+            },
+            updateUI() {
+                document.querySelectorAll('.nav-item').forEach(el => {
+                    el.classList.toggle('active', el.id === `nav-${this.current}`);
+                });
+            },
+            render() {
+                const container = document.getElementById('app-content');
+                container.innerHTML = '';
+                const wrapper = document.createElement('div');
+                wrapper.className = 'fade-in';
+                
+                const views = {
+                    overview: () => this.drawOverview(wrapper),
+                    market: () => this.drawMarket(wrapper),
+                    role: () => this.drawRole(wrapper),
+                    story: () => this.drawStory(wrapper),
+                    swot: () => this.drawSWOT(wrapper),
+                    roadmap: () => this.drawRoadmap(wrapper)
+                };
+                (views[this.current] || views.overview)();
+                container.appendChild(wrapper);
+            },
+
+            drawOverview(c) {
+                c.innerHTML = `
+                    <div class="text-center py-10 lg:py-20">
+                        <span class="inline-block px-4 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold uppercase tracking-widest mb-6">Digital Trust Group</span>
+                        <h2 class="text-5xl lg:text-7xl font-extrabold text-stone-900 tracking-tighter mb-8 leading-[0.9]">Strategie & Vision<br><span class="text-blue-700">Engagement Manager</span></h2>
+                        <p class="text-stone-500 text-xl max-w-2xl mx-auto mb-16 leading-relaxed">
+                            Dieses Dashboard fasst meine Analyse und meinen Fahrplan für die Position als Engagement Manager bei Swisscom Trust Services zusammen.
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+                            <div onclick="router.navigate('market')" class="glass-card p-8 rounded-2xl cursor-pointer hover:shadow-xl transition-all border border-stone-200">
+                                <div class="text-4xl mb-6">🌍</div>
+                                <h4 class="font-bold text-xl mb-2">Marktsicht</h4>
+                                <p class="text-stone-500 text-sm">Potentiale im DACH-Raum und Branchen-Fokus.</p>
+                            </div>
+                            <div onclick="router.navigate('story')" class="glass-card p-8 rounded-2xl cursor-pointer hover:shadow-xl transition-all border border-stone-200">
+                                <div class="text-4xl mb-6">🚀</div>
+                                <h4 class="font-bold text-xl mb-2">FIDO Success Story</h4>
+                                <p class="text-stone-500 text-sm">Transferleistung aus dem PostFinance Case.</p>
+                            </div>
+                            <div onclick="router.navigate('roadmap')" class="glass-card p-8 rounded-2xl cursor-pointer hover:shadow-xl transition-all border border-stone-200">
+                                <div class="text-4xl mb-6">📅</div>
+                                <h4 class="font-bold text-xl mb-2">90-Tage Plan</h4>
+                                <p class="text-stone-500 text-sm">Konkrete Meilensteine für den Erfolg.</p>
+                            </div>
+                        </div>
+                    </div>`;
+            },
+
+            drawMarket(c) {
+                const d = content.market;
+                c.innerHTML = `
+                    <h2 class="text-4xl font-extrabold tracking-tighter mb-4">${d.title}</h2>
+                    <p class="text-stone-500 text-lg mb-12 border-l-4 border-blue-600 pl-6">${d.intro}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        ${d.verticals.map(v => `
+                            <div class="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex flex-col">
+                                <div class="text-4xl mb-6">${v.icon}</div>
+                                <h3 class="text-2xl font-bold mb-6">${v.title}</h3>
+                                <div class="space-y-4 mt-auto">
+                                    <div class="p-4 bg-red-50 text-red-700 rounded-2xl text-xs font-medium"><strong>Pain:</strong> ${v.pain}</div>
+                                    <div class="p-4 bg-green-50 text-green-700 rounded-2xl text-xs font-medium"><strong>STS Benefit:</strong> ${v.gain}</div>
+                                </div>
+                            </div>`).join('')}
+                    </div>`;
+            },
+
+            drawRole(c) {
+                c.innerHTML = `
+                    <h2 class="text-4xl font-extrabold tracking-tighter mb-4">${content.role.title}</h2>
+                    <p class="text-stone-500 text-lg mb-12 border-l-4 border-blue-600 pl-6">${content.role.intro}</p>
+                    <div class="bg-blue-900 text-white p-12 rounded-[40px] mb-12">
+                        <div class="flex flex-col lg:flex-row items-center justify-between gap-12">
+                            <div class="text-center space-y-2">
+                                <p class="text-blue-300 text-xs font-bold uppercase">Markt & Partner</p>
+                                <p class="text-2xl font-bold">Business Needs</p>
+                            </div>
+                            <div class="w-full lg:w-px h-px lg:h-12 bg-blue-700"></div>
+                            <div class="bg-orange-500 text-white px-8 py-4 rounded-full font-black shadow-2xl">Engagement Manager</div>
+                            <div class="w-full lg:w-px h-px lg:h-12 bg-blue-700"></div>
+                            <div class="text-center space-y-2">
+                                <p class="text-blue-300 text-xs font-bold uppercase">Engineering & PM</p>
+                                <p class="text-2xl font-bold">Technical Reality</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        ${content.role.pillars.map(p => `
+                            <div class="p-6 border-b-2 md:border-b-0 md:border-r-2 border-stone-100">
+                                <h4 class="font-bold text-xl mb-2">${p.t}</h4>
+                                <p class="text-stone-500 text-sm leading-relaxed">${p.d}</p>
+                            </div>`).join('')}
+                    </div>`;
+            },
+
+            drawStory(c) {
+                c.innerHTML = `
+                    <h2 class="text-4xl font-extrabold tracking-tighter mb-4">${content.story.title}</h2>
+                    <p class="text-stone-500 text-lg mb-12 border-l-4 border-blue-600 pl-6">${content.story.intro}</p>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                        <div class="space-y-8">
+                            <div class="p-8 bg-white rounded-3xl shadow-sm border border-stone-100">
+                                <h4 class="font-bold text-xl mb-4 text-blue-700">Die Herausforderung</h4>
+                                <p class="text-stone-600 text-sm">Ablösung des physischen Hardware-Tokens durch biometrische In-App-Lösungen bei der PostFinance – unter strikten Finma-Auflagen.</p>
+                            </div>
+                            <div class="p-8 bg-orange-50 rounded-3xl shadow-sm border border-orange-100">
+                                <h4 class="font-bold text-xl mb-4 text-orange-700">Mein Beitrag</h4>
+                                <p class="text-stone-600 text-sm">Schnittstellen-Funktion: Übersetzung der Sicherheits-Vorgaben in ein radikal einfaches User-Erlebnis (FIDO).</p>
+                            </div>
+                        </div>
+                        <div class="bg-white p-10 rounded-[40px] shadow-lg border border-stone-100">
+                            <h4 class="text-center font-bold text-stone-400 uppercase text-[10px] tracking-widest mb-8">User Friction Index (Support Aufwand)</h4>
+                            <div class="chart-container"><canvas id="storyChart"></canvas></div>
+                        </div>
+                    </div>`;
+                
+                setTimeout(() => {
+                    new Chart(document.getElementById('storyChart'), {
+                        type: 'bar',
+                        data: {
+                            labels: content.story.labels,
+                            datasets: [{
+                                data: content.story.values,
+                                backgroundColor: ['#D1D5DB', '#FF5000'],
+                                borderRadius: 12,
+                                barThickness: 40
+                            }]
+                        },
+                        options: {
+                            responsive: true, maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: { 
+                                y: { display: false, beginAtZero: true },
+                                x: { grid: { display: false }, ticks: { font: { size: 10, weight: 'bold' } } } 
+                            }
+                        }
+                    });
+                }, 100);
+            },
+
+            drawSWOT(c) {
+                const m = content.swot.matrix;
+                c.innerHTML = `
+                    <h2 class="text-4xl font-extrabold tracking-tighter mb-12">${content.swot.title}</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="p-8 rounded-3xl bg-emerald-50 border border-emerald-100">
+                            <h4 class="font-bold text-emerald-900 text-xl mb-6 flex items-center">💪 Strengths</h4>
+                            <ul class="space-y-3 text-emerald-800 text-sm">${m.s.map(i => `<li>• ${i}</li>`).join('')}</ul>
+                        </div>
+                        <div class="p-8 rounded-3xl bg-stone-100 border border-stone-200">
+                            <h4 class="font-bold text-stone-900 text-xl mb-6 flex items-center">🚧 Weaknesses</h4>
+                            <ul class="space-y-3 text-stone-800 text-sm">${m.w.map(i => `<li>• ${i}</li>`).join('')}</ul>
+                        </div>
+                        <div class="p-8 rounded-3xl bg-blue-50 border border-blue-100">
+                            <h4 class="font-bold text-blue-900 text-xl mb-6 flex items-center">🌟 Opportunities</h4>
+                            <ul class="space-y-3 text-blue-800 text-sm">${m.o.map(i => `<li>• ${i}</li>`).join('')}</ul>
+                        </div>
+                        <div class="p-8 rounded-3xl bg-orange-50 border border-orange-100">
+                            <h4 class="font-bold text-orange-900 text-xl mb-6 flex items-center">🛡️ Threats</h4>
+                            <ul class="space-y-3 text-orange-800 text-sm">${m.t.map(i => `<li>• ${i}</li>`).join('')}</ul>
+                        </div>
+                    </div>`;
+            },
+
+            drawRoadmap(c) {
+                c.innerHTML = `
+                    <h2 class="text-4xl font-extrabold tracking-tighter mb-4">${content.roadmap.title}</h2>
+                    <p class="text-stone-500 text-lg mb-12 border-l-4 border-blue-600 pl-6">${content.roadmap.intro}</p>
+                    <div class="max-w-3xl space-y-12">
+                        ${content.roadmap.steps.map(s => `
+                            <div class="flex items-start gap-8 timeline-item relative">
+                                <div class="flex-none w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold shadow-lg z-10 timeline-dot">
+                                    ${s.d.split(' ')[1]}
+                                </div>
+                                <div class="bg-white p-8 rounded-3xl border border-stone-100 shadow-sm flex-1">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-xs font-bold text-blue-600 uppercase tracking-widest">${s.d}</span>
+                                        <span class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-[10px] font-bold">${s.t}</span>
+                                    </div>
+                                    <p class="text-stone-700 font-medium">${s.c}</p>
+                                </div>
+                            </div>`).join('')}
+                    </div>
+                    <div class="mt-20 p-10 bg-stone-900 text-white rounded-[40px] flex flex-col md:flex-row items-center gap-8">
+                        <div class="text-4xl">📍</div>
+                        <div>
+                            <h4 class="text-xl font-bold mb-2">Homebase: Bern / Wallis</h4>
+                            <p class="text-stone-400 text-sm">Maximale Flexibilität für den DACH-Raum bei gleichzeitiger physischer Präsenz für Team-Events und Stakeholder-Management in Zürich.</p>
+                        </div>
+                    </div>`;
+            }
+        };
+
+        // --- MENU LOGIC ---
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function init() {
+            const mobileLinks = document.getElementById('mobile-nav-links');
+            document.querySelectorAll('#main-nav button').forEach(btn => {
+                const clone = btn.cloneNode(true);
+                clone.className = "w-full text-left p-4 rounded-xl hover:bg-stone-50 text-stone-700 font-bold tracking-tight transition-all";
+                clone.onclick = btn.onclick;
+                mobileLinks.appendChild(clone);
+            });
+            router.navigate('overview');
+        }
+
+        // --- START ---
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
